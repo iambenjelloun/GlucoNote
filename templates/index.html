@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GlucoNote – carnet de glycémie</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <h1>GlucoNote</h1>
+      <p class="tagline">Carnet de suivi de glycémie</p>
+    </div>
+    <p class="disclaimer" role="note">
+      GlucoNote est un outil de suivi et ne remplace pas un avis médical. Aucun diagnostic ni dosage de médicament.
+    </p>
+  </header>
+
+  <main>
+    <section class="card latest" aria-labelledby="latest-title">
+      <h2 id="latest-title">Dernière mesure</h2>
+      <div id="latest-body" class="latest-body">
+        <p class="muted">Aucune mesure pour l’instant. Ajoutez-en une ci-dessous.</p>
+      </div>
+      <p class="count"><span id="count">0</span> mesure(s) enregistrée(s) sur cet ordinateur</p>
+    </section>
+
+    <section class="card" aria-labelledby="add-title">
+      <h2 id="add-title">Ajouter une mesure</h2>
+      <div id="alert-box" class="alert hidden" role="alert"></div>
+      <form id="measure-form" novalidate>
+        <div class="grid">
+          <label>Glycémie (g/L)
+            <input id="value" name="value" type="text" inputmode="decimal" placeholder="1,10" autocomplete="off" required>
+          </label>
+          <label>Contexte
+            <select id="context" name="context" required>
+              <option value="a_jeun">À jeun</option>
+              <option value="avant_repas">Avant repas</option>
+              <option value="apres_repas">Après repas</option>
+              <option value="coucher">Coucher</option>
+              <option value="autre">Autre</option>
+            </select>
+          </label>
+          <label>Date et heure
+            <input id="measured_at" name="measured_at" type="datetime-local" required>
+          </label>
+        </div>
+        <label>Note (facultative)
+          <input id="note" name="note" type="text" maxlength="300" placeholder="Ex. repas léger, marche avant la mesure">
+        </label>
+        <p id="form-error" class="error hidden" role="alert"></p>
+        <button type="submit" class="btn primary">Enregistrer la mesure</button>
+      </form>
+      <p id="status" class="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" aria-labelledby="history-title">
+      <h2 id="history-title">Historique</h2>
+      <ul id="history" class="history"></ul>
+      <p id="history-empty" class="muted">Rien à afficher pour l’instant.</p>
+    </section>
+
+    <section class="card ai" aria-labelledby="ai-title">
+      <h2 id="ai-title">Assistant IA</h2>
+      <p class="muted">
+        L’IA reformule seulement vos données. Elle ne décide jamais des alertes, ne pose aucun diagnostic
+        et ne donne aucune dose.
+      </p>
+      <div class="ai-actions">
+        <button id="btn-summary" class="btn" type="button">Résumer ma journée</button>
+        <div class="report-group">
+          <label class="inline">Période
+            <select id="report-days">
+              <option value="7">7 jours</option>
+              <option value="14">14 jours</option>
+              <option value="30">30 jours</option>
+            </select>
+          </label>
+          <button id="btn-report" class="btn" type="button">Rapport médecin</button>
+        </div>
+      </div>
+      <div id="ai-output" class="ai-output hidden" aria-live="polite">
+        <p id="ai-badge" class="badge"></p>
+        <div id="ai-text" class="ai-text"></div>
+        <p id="ai-detail" class="muted small"></p>
+      </div>
+      <p class="muted small ai-meta">
+        <span id="ai-cloudcount">Appels Cloud effectués depuis cette page : 0</span><br>
+        <span id="ai-appcheck">App Check : pas encore initialisé (il s’initialise au premier usage de l’IA).</span>
+      </p>
+    </section>
+  </main>
+
+  <dialog id="consent" aria-labelledby="consent-title">
+    <form method="dialog">
+      <h2 id="consent-title">Envoyer ces données au Cloud ?</h2>
+      <p>
+        Pour générer le rapport, le texte ci-dessous sera envoyé à Google (Gemini, via Firebase AI Logic).
+        Vos notes libres ne sont jamais envoyées. Rien n’est envoyé si vous annulez.
+      </p>
+      <pre id="consent-data" tabindex="0"></pre>
+      <div class="dialog-actions">
+        <button class="btn" value="cancel" formnovalidate>Annuler</button>
+        <button class="btn primary" value="accept">J’accepte l’envoi</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
