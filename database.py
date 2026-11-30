@@ -24,7 +24,7 @@ def get_conn():
 
 
 def init_db():
-    """Crée la table au premier lancement."""
+    """Crée la table au premier lancement et migre les anciennes bases (colonne demo)."""
     with get_conn() as conn:
         conn.execute(
             """
@@ -35,41 +35,69 @@ def init_db():
                 context     TEXT NOT NULL,
                 measured_at TEXT NOT NULL,          -- 'YYYY-MM-DDTHH:MM' (heure locale)
                 note        TEXT NOT NULL DEFAULT '',
-                created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+                created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+                demo        INTEGER NOT NULL DEFAULT 0   -- 1 = donnée fictive de démonstration
             )
             """
         )
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(measures)")}
+        if "demo" not in cols:  # base créée par la version précédente
+            conn.execute("ALTER TABLE measures ADD COLUMN demo INTEGER NOT NULL DEFAULT 0")
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_measures_date ON measures (measured_at DESC)"
         )
 
 
-def add_measure(value, context, measured_at, note=""):
+def add_measure(value, context, measured_at, note="", demo=0):
     with get_conn() as conn:
         cur = conn.execute(
-            "INSERT INTO measures (uid, value, context, measured_at, note) VALUES (?, ?, ?, ?, ?)",
-            (str(uuid.uuid4()), value, context, measured_at, note),
+            "INSERT INTO measures (uid, value, context, measured_at, note, demo) VALUES (?, ?, ?, ?, ?, ?)",
+            (str(uuid.uuid4()), value, context, measured_at, note, demo),
         )
         row = conn.execute("SELECT * FROM measures WHERE id = ?", (cur.lastrowid,)).fetchone()
     return dict(row)
 
 
-def list_measures(since=None):
-    """Mesures de la plus récente à la plus ancienne (option : depuis une date 'YYYY-MM-DDTHH:MM')."""
+def add_many(rows, demo=1):
+    """rows : liste de (value, context, measured_at, note)."""
     with get_conn() as conn:
-        if since:
-            rows = conn.execute(
-                "SELECT * FROM measures WHERE measured_at >= ? ORDER BY measured_at DESC, id DESC",
-                (since,),
-            ).fetchall()
-        else:
-            rows = conn.execute(
-                "SELECT * FROM measures ORDER BY measured_at DESC, id DESC"
-            ).fetchall()
-    return [dict(r) for r in rows]
+        conn.executemany(
+            "INSERT INTO measures (uid, value, context, measured_at, note, demo) VALUES (?, ?, ?, ?, ?, ?)",
+            [(str(uuid.uuid4()), v, c, t, n, demo) for v, c, t, n in rows],
+        )
+    return len(rows)
+
+
+def list_measures(since=None, context=None, limit=None):
+    """Mesures de la plus récente à la plus ancienne, avec filtres facultatifs."""
+    sql, params = "SELECT * FROM measures WHERE 1=1", []
+    if since:
+        sql += " AND measured_at >= ?"
+        params.append(since)
+    if context:
+        sql += " AND context = ?"
+        params.append(context)
+    sql += " ORDER BY measured_at DESC, id DESC"
+    if limit:
+        sql += " LIMIT ?"
+        params.append(limit)
+    with get_conn() as conn:
+        return [dict(r) for r in conn.execute(sql, params).fetchall()]
 
 
 def delete_measure(measure_id):
     with get_conn() as conn:
         cur = conn.execute("DELETE FROM measures WHERE id = ?", (measure_id,))
         return cur.rowcount > 0
+
+
+def delete_demo():
+    with get_conn() as conn:
+        return conn.execute("DELETE FROM measures WHERE demo = 1").rowcount
+
+
+def counts():
+    with get_conn() as conn:
+        total = conn.execute("SELECT COUNT(*) FROM measures").fetchone()[0]
+        demo = conn.execute("SELECT COUNT(*) FROM measures WHERE demo = 1").fetchone()[0]
+    return {"total": total, "demo": demo}

@@ -1,13 +1,13 @@
-// Intégration Firebase AI Logic (SDK JavaScript Web officiel, v13) – côté navigateur uniquement.
-// Chargé à la demande (import dynamique). Le SDK est empaqueté en local (static/vendor) :
-// aucun CDN, donc le résumé LOCAL peut fonctionner sans connexion Internet.
+// Firebase AI Logic integration (official Web JavaScript SDK, v13) – browser side only.
+// Loaded on demand (dynamic import). The SDK is bundled locally (static/vendor):
+// no CDN, so the LOCAL summary can work without an Internet connection.
 import {
   initializeApp, initializeAppCheck, ReCaptchaEnterpriseProvider,
   getAI, getGenerativeModel, GoogleAIBackend, InferenceMode,
 } from "./vendor/firebase-bundle.js";
 import { firebaseConfig, appCheckSiteKey, appCheckDebugToken } from "./firebase-config.js";
 
-// Modèle Cloud documenté (défaut du SDK v13). Modifiable ici si Google le remplace.
+// Documented Cloud model (SDK v13 default). Change here if Google replaces it.
 const CLOUD_MODEL = "gemini-3.5-flash-lite";
 
 export class AiError extends Error {
@@ -18,7 +18,8 @@ export class AiError extends Error {
   }
 }
 
-const isPlaceholder = (v) => !v || String(v).startsWith("REMPLACER");
+// "REMPLACER" is kept so older config files with the French placeholder are still detected.
+const isPlaceholder = (v) => !v || /^(REPLACE|REMPLACER)/.test(String(v));
 
 export function isConfigured() {
   return !isPlaceholder(firebaseConfig.apiKey) && !isPlaceholder(firebaseConfig.appId);
@@ -31,18 +32,18 @@ function getFirebase() {
   if (!isConfigured()) {
     throw new AiError(
       "NOT_CONFIGURED",
-      "Firebase n’est pas configuré.",
-      "Renseignez static/firebase-config.js (voir README, étape « Configuration Firebase »)."
+      "Firebase is not configured.",
+      "Fill in static/firebase-config.js (see README, \"Firebase configuration\" step)."
     );
   }
   const app = initializeApp(firebaseConfig);
 
-  let appCheck = "non configuré (clé Fraud Defense manquante dans firebase-config.js)";
+  let appCheck = "not configured (Fraud Defense key missing in firebase-config.js)";
   if (!isPlaceholder(appCheckSiteKey)) {
     try {
       const local = ["127.0.0.1", "localhost"].includes(location.hostname);
       if (local) {
-        // Fournisseur Debug : à définir AVANT initializeAppCheck (doc officielle App Check).
+        // Debug provider: must be set BEFORE initializeAppCheck (official App Check docs).
         self.FIREBASE_APPCHECK_DEBUG_TOKEN = appCheckDebugToken || true;
       }
       initializeAppCheck(app, {
@@ -50,10 +51,10 @@ function getFirebase() {
         isTokenAutoRefreshEnabled: true,
       });
       appCheck = local
-        ? "initialisé (fournisseur Debug – le jeton affiché dans la console du navigateur doit être enregistré)"
-        : "initialisé (Fraud Defense / reCAPTCHA Enterprise)";
+        ? "initialized (Debug provider – the token shown in the browser console must be registered)"
+        : "initialized (Fraud Defense / reCAPTCHA Enterprise)";
     } catch (e) {
-      appCheck = "erreur d’initialisation : " + (e && e.message ? e.message : e);
+      appCheck = "initialization error: " + (e && e.message ? e.message : e);
     }
   }
 
@@ -66,16 +67,16 @@ export function appCheckStatus() {
   return cached ? cached.appCheck : null;
 }
 
-/** Résumé LOCAL : ONLY_ON_DEVICE, jamais de repli Cloud. Fonctionne hors ligne si le modèle est déjà téléchargé. */
+/** LOCAL summary: ONLY_ON_DEVICE, never falls back to the Cloud. Works offline if the model is already downloaded. */
 export async function runLocalSummary(prompt, onProgress) {
   const fb = getFirebase();
 
-  // Pré-vérifications Chrome (API Prompt). Sans elles, on dit clairement que le local est indisponible.
+  // Chrome pre-checks (Prompt API). Without them, we clearly say that local mode is unavailable.
   if (typeof globalThis.LanguageModel === "undefined") {
     throw new AiError(
       "LOCAL_UNAVAILABLE",
-      "Modèle local indisponible sur ce navigateur/appareil.",
-      "L’API Prompt de Chrome (LanguageModel) est absente. Il faut Chrome Desktop 139+ avec le flag activé."
+      "Local model unavailable on this browser/device.",
+      "Chrome's Prompt API (LanguageModel) is missing. You need Chrome Desktop 139+ with the flag enabled."
     );
   }
   try {
@@ -83,24 +84,24 @@ export async function runLocalSummary(prompt, onProgress) {
     if (availability === "unavailable") {
       throw new AiError(
         "LOCAL_UNAVAILABLE",
-        "Modèle local indisponible sur ce navigateur/appareil.",
-        "Chrome indique : unavailable (matériel, espace disque ou configuration non compatibles)."
+        "Local model unavailable on this browser/device.",
+        "Chrome reports: unavailable (incompatible hardware, disk space or configuration)."
       );
     }
     if (availability === "downloadable" && !navigator.onLine) {
       throw new AiError(
         "LOCAL_UNAVAILABLE",
-        "Modèle local indisponible sur ce navigateur/appareil.",
-        "Le modèle n’est pas encore téléchargé et vous êtes hors ligne. Connectez-vous à Internet une première fois pour le télécharger (plusieurs minutes), ensuite il fonctionnera sans connexion."
+        "Local model unavailable on this browser/device.",
+        "The model has not been downloaded yet and you are offline. Connect to the Internet once to download it (several minutes); after that it will work without a connection."
       );
     }
   } catch (e) {
     if (e instanceof AiError) throw e;
-    // availability() a échoué : on laisse le SDK trancher via ONLY_ON_DEVICE.
+    // availability() failed: let the SDK decide via ONLY_ON_DEVICE.
   }
 
   try {
-    // getGenerativeModel + initializeDeviceModel doivent être appelés suite à une interaction (clic).
+    // getGenerativeModel + initializeDeviceModel must be called following a user interaction (click).
     const model = getGenerativeModel(fb.ai, { mode: InferenceMode.ONLY_ON_DEVICE });
     await model.initializeDeviceModel((p) => onProgress && onProgress(p));
     const result = await model.generateContent(prompt);
@@ -112,13 +113,13 @@ export async function runLocalSummary(prompt, onProgress) {
   } catch (e) {
     throw new AiError(
       "LOCAL_UNAVAILABLE",
-      "Modèle local indisponible sur ce navigateur/appareil.",
+      "Local model unavailable on this browser/device.",
       e && e.message ? e.message : String(e)
     );
   }
 }
 
-/** Rapport CLOUD : ONLY_IN_CLOUD, à n'appeler qu'après consentement explicite. */
+/** CLOUD report: ONLY_IN_CLOUD, to be called only after explicit consent. */
 export async function runCloudReport(prompt) {
   const fb = getFirebase();
   try {
@@ -130,8 +131,8 @@ export async function runCloudReport(prompt) {
       },
     });
     const result = await model.generateContent(prompt);
-    // ONLY_IN_CLOUD n'utilise jamais le modèle local : un appel réussi est bien un appel Cloud.
-    // On ne rétrograde en « non vérifiée » que si le SDK annonce explicitement ON_DEVICE.
+    // ONLY_IN_CLOUD never uses the local model: a successful call is indeed a Cloud call.
+    // We only downgrade to "unverified" if the SDK explicitly reports ON_DEVICE.
     const source = result.response.inferenceSource;
     return {
       text: result.response.text(),
@@ -140,7 +141,7 @@ export async function runCloudReport(prompt) {
   } catch (e) {
     throw new AiError(
       "CLOUD_FAILED",
-      "Le rapport Cloud n’a pas pu être généré.",
+      "The Cloud report could not be generated.",
       e && e.message ? e.message : String(e)
     );
   }

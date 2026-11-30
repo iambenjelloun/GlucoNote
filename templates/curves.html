@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Charts{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>My charts</h1><p class="sub">View how your readings evolve over time. These charts describe your data; they are neither a diagnosis nor medical advice.</p></div>
+  <div class="seg" id="c-period" role="group" aria-label="Period">
+    <button type="button" data-days="7" class="on">7 d</button>
+    <button type="button" data-days="14">14 d</button>
+    <button type="button" data-days="30">30 d</button>
+    <button type="button" data-days="90">90 d</button>
+  </div>
+</header>
+
+<div id="c-empty" class="card empty" hidden>
+  <h2>No readings in this period</h2>
+  <p class="sub">Add readings, or load demo data in the settings to explore the charts.</p>
+  <div class="hero-actions"><a class="btn primary" href="/ajouter">Add a reading</a><a class="btn ghost" href="/parametres">Demo data</a></div>
+</div>
+
+<div id="c-body">
+  <section class="grid-4 stats">
+    <article class="card stat"><p class="stat-label">Average</p><p class="stat-value"><span id="k-mean">–</span><small> g/L</small></p></article>
+    <article class="card stat"><p class="stat-label">Minimum</p><p class="stat-value"><span id="k-min">–</span><small> g/L</small></p></article>
+    <article class="card stat"><p class="stat-label">Maximum</p><p class="stat-value"><span id="k-max">–</span><small> g/L</small></p></article>
+    <article class="card stat"><p class="stat-label">Variability (standard deviation)</p><p class="stat-value"><span id="k-sd">–</span><small> g/L</small></p><p class="stat-sub" id="k-count"></p></article>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Readings over time</h2><p class="legend-inline"><span class="dot low"></span>below the low threshold <span class="dot high"></span>above the high threshold</p></div>
+    <div id="line-chart" class="chart"></div>
+    <p class="sub small" id="line-note"></p>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Daily range</h2><p class="sub">Bar = daily minimum to maximum · dot = average</p></div>
+    <div id="range-chart" class="chart"></div>
+  </section>
+
+  <section class="grid-2">
+    <article class="card">
+      <div class="card-head"><h2>Compared with alert thresholds</h2></div>
+      <div class="donut-wrap"><div id="donut" class="donut"></div><ul id="donut-legend" class="legend"></ul></div>
+    </article>
+    <article class="card">
+      <div class="card-head"><h2>Average by context</h2></div>
+      <div id="ctx-bars" class="bars"></div>
+    </article>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Time heatmap</h2><p class="sub">Average by day of the week and time of day</p></div>
+    <div id="heatmap" class="heat-wrap"></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='curves.js') }}"></script>{% endblock %}

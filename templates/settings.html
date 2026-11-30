@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Settings</h1><p class="sub">Data, demo and safety information.</p></div></header>
+
+<section class="grid-2">
+  <article class="card">
+    <h2>My data</h2>
+    <p class="sub" id="info-line">Loading…</p>
+    <p class="sub small">Everything is stored on this computer, in the file <code>gluconote.db</code>.</p>
+    <div class="hero-actions"><a class="btn ghost" href="/export.csv">{{ icon("download") }}Export as CSV</a></div>
+  </article>
+
+  <article class="card">
+    <h2>Demo data</h2>
+    <p class="sub">Generates 30 days of <strong>fictional</strong> readings to explore the charts and prepare a presentation. They are tagged "demo" and can be deleted without touching your real readings.</p>
+    <p class="sub small">They are included in the charts and in the assistant: delete them before real use.</p>
+    <div class="hero-actions">
+      <button id="btn-seed" class="btn primary" type="button">Generate demo</button>
+      <button id="btn-unseed" class="btn ghost danger-text" type="button">{{ icon("trash") }}Delete demo</button>
+    </div>
+  </article>
+</section>
+
+<section class="card">
+  <h2>Safety and privacy</h2>
+  <ul class="checks">
+    <li>Alerts (&lt; 0.70 g/L and &gt; 3.00 g/L) are calculated by the program, never by the AI.</li>
+    <li>The daily summary uses Chrome's local model: no fallback to the Cloud.</li>
+    <li>The doctor report is only sent to the Cloud after your consent, each time it is generated, with the exact text displayed.</li>
+    <li>Your free-text notes are never sent to the AI.</li>
+    <li>The AI's instructions forbid any diagnosis and any dosage; a response containing a medication quantity is hidden.</li>
+    <li>GlucoNote is a tracking tool: it does not replace medical advice. If you feel unwell or have any doubt, contact a healthcare professional or emergency services.</li>
+  </ul>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='settings.js') }}"></script>{% endblock %}

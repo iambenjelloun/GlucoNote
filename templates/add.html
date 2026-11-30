@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Add a reading{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Add a reading</h1><p class="sub">Log your blood glucose in a few seconds.</p></div></header>
+
+<div class="grid-2 add-layout">
+  <section class="card">
+    <form id="measure-form" novalidate>
+      <label class="field-label" for="value">Blood glucose (g/L)</label>
+      <div class="value-input">
+        <button class="step" type="button" data-step="-0.05" aria-label="Decrease by 0.05">−</button>
+        <input id="value" name="value" type="text" inputmode="decimal" placeholder="1.10" autocomplete="off" required autofocus>
+        <button class="step" type="button" data-step="0.05" aria-label="Increase by 0.05">+</button>
+      </div>
+      <div class="zonebar" aria-hidden="true">
+        <div class="zonebar-track"><i class="z-low"></i><i class="z-mid"></i><i class="z-high"></i><b id="marker" hidden></b></div>
+        <div class="zonebar-labels"><span>0</span><span id="zone-text">Enter a value</span><span>4 g/L</span></div>
+      </div>
+
+      <fieldset class="ctx">
+        <legend class="field-label">Context</legend>
+        <div class="ctx-pills">
+          {% for key, label in contexts.items() %}
+          <label class="pill"><input type="radio" name="context" value="{{ key }}" {{ 'checked' if loop.first }}><span>{{ label }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <label class="field-label" for="measured_at">Date and time</label>
+      <input id="measured_at" name="measured_at" type="datetime-local" required>
+
+      <label class="field-label" for="note">Note (optional)</label>
+      <input id="note" name="note" type="text" maxlength="300" placeholder="E.g. light meal, walk before the reading">
+
+      <p id="form-error" class="error" role="alert" hidden></p>
+      <button type="submit" class="btn primary big">Save reading</button>
+    </form>
+  </section>
+
+  <section class="card result-card" id="result" aria-live="polite">
+    <div class="empty small">
+      <h2>Ready to log</h2>
+      <p class="sub">After saving, the result and any alerts will appear here.</p>
+      <p class="sub">Alerts are triggered by fixed thresholds: below <strong>0.70 g/L</strong> or above <strong>3.00 g/L</strong>.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='add.js') }}"></script>{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero card">
+  <div class="hero-text">
+    <p class="eyebrow" id="today-date">&nbsp;</p>
+    <h1 id="greet">Hello</h1>
+    <p class="sub" id="hero-sub">Loading your log…</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="/ajouter">New reading</a>
+      <a class="btn ghost" href="/courbes">View my charts</a>
+    </div>
+    <div id="alert-slot"></div>
+  </div>
+  <div class="hero-gauge">
+    <div id="gauge" class="gauge" aria-live="polite"></div>
+    <p class="gauge-cap" id="gauge-cap"></p>
+  </div>
+</section>
+
+<section class="grid-4 stats">
+  <article class="card stat"><p class="stat-label">Average · 7 days</p><p class="stat-value"><span id="s-mean">–</span><small> g/L</small></p><p class="stat-sub" id="s-mean-sub"></p></article>
+  <article class="card stat"><p class="stat-label">Min – Max · 7 days</p><p class="stat-value"><span id="s-min">–</span><span class="dash"> – </span><span id="s-max">–</span></p><p class="stat-sub">g/L</p></article>
+  <article class="card stat"><p class="stat-label">Alert-free</p><p class="stat-value"><span id="s-clean">–</span><small> %</small></p><p class="stat-sub" id="s-clean-sub">of readings over 7 days</p></article>
+  <article class="card stat"><p class="stat-label">Tracking streak</p><p class="stat-value"><span id="s-streak">–</span><small> days</small></p><p class="stat-sub">with at least 1 reading</p></article>
+</section>
+
+<section class="grid-2">
+  <article class="card">
+    <div class="card-head"><h2>Last 7 days</h2><a class="link" href="/courbes">Detailed charts →</a></div>
+    <div id="week-chart" class="chart"></div>
+  </article>
+  <article class="card">
+    <div class="card-head"><h2>Latest readings</h2><a class="link" href="/historique">View all →</a></div>
+    <ul id="recent" class="rows"></ul>
+  </article>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='dashboard.js') }}"></script>{% endblock %}

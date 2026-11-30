@@ -1,0 +1,47 @@
+{% from "_icons.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GlucoNote{% endblock %} · GlucoNote</title>
+  <script>
+    try {
+      var t = localStorage.getItem("gn-theme");
+      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    } catch (e) { document.documentElement.dataset.theme = "light"; }
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-page="{{ active }}" data-low="{{ LOW }}" data-high="{{ HIGH }}" data-vmin="{{ VMIN }}" data-vmax="{{ VMAX }}">
+<div class="shell">
+  <nav class="nav" aria-label="Main navigation">
+    <a class="brand" href="/" aria-label="GlucoNote, home">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f8cff"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs>
+        <path d="M16 2.5C16 2.5 6.5 12.5 6.5 19.5a9.5 9.5 0 0 0 19 0C25.5 12.5 16 2.5 16 2.5z" fill="url(#lg)"/>
+        <path d="M10.5 19.5h3l1.8-4 2.6 7 1.8-3h2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-text">GlucoNote<small>Blood glucose log</small></span>
+    </a>
+    <ul class="nav-links">
+      {% set items = [("home","/","Home"),("add","/ajouter","Add"),("curves","/courbes","Charts"),("history","/historique","History"),("assistant","/assistant","Assistant"),("settings","/parametres","Settings")] %}
+      {% for key, href, label in items %}
+      <li><a href="{{ href }}" class="{{ 'active' if active == key }} {{ 'nav-add' if key == 'add' }}" {% if active == key %}aria-current="page"{% endif %}>{{ icon(key) }}<span>{{ label }}</span></a></li>
+      {% endfor %}
+    </ul>
+    <button class="theme-btn js-theme nav-foot" type="button" aria-label="Switch between light and dark theme">{{ icon("moon") }}<span>Dark mode</span></button>
+  </nav>
+
+  <div class="content">
+    <main class="page">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script type="module" src="{{ url_for('static', filename='common.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
